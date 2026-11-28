@@ -219,6 +219,14 @@ const PILL_CSS = `
   color: var(--foreground, currentColor);
 }
 .header-pins-current-btn:disabled { opacity: 0.4; cursor: default; background: transparent; }
+.header-pins-current-btn[data-mobile-only],
+.header-pins-current-actions[data-desktop-empty] { display: none; }
+/* On a phone the title capsule takes the width; the right one keeps only the menu. */
+@media (max-width: 640px) {
+  .header-pins-current-actions .header-pins-current-btn:not([data-menu]) { display: none; }
+  .header-pins-current-btn[data-mobile-only] { display: inline-flex; }
+  .header-pins-current-actions[data-desktop-empty] { display: flex; }
+}
 .header-pins-current-btn[aria-pressed="true"] { color: var(--foreground, currentColor); }
 `;
 
@@ -236,7 +244,8 @@ function ActionsCapsule({ thread, target }: { thread: PluginSidebarThread; targe
   const showPin = settings.buttons.includes(PIN_KEY);
   const showMenu = settings.buttons.includes(MENU_KEY);
   const quick = entries.filter((entry) => entry.action.choices === undefined);
-  if (quick.length === 0 && !showPin && !showMenu) return null;
+  // On a phone only the menu stays; it holds every action, pin included.
+  const desktopEmpty = quick.length === 0 && !showPin && !showMenu;
 
   const togglePin = () => {
     const request = thread.isPinned ? sdk.threads.unpin({ threadId: thread.id }) : sdk.threads.pin({ threadId: thread.id });
@@ -248,7 +257,7 @@ function ActionsCapsule({ thread, target }: { thread: PluginSidebarThread; targe
   };
 
   return (
-    <div className="header-pins-current-glass header-pins-current-actions">
+    <div className="header-pins-current-glass header-pins-current-actions" data-desktop-empty={desktopEmpty || undefined}>
       {quick.map((entry) => (
         <button
           key={entry.key}
@@ -274,24 +283,24 @@ function ActionsCapsule({ thread, target }: { thread: PluginSidebarThread; targe
           <Icon name={thread.isPinned ? "PinOff" : "Pin"} className="size-4" />
         </button>
       ) : null}
-      {showMenu ? (
-        <ThreadActionsMenu
-          thread={target}
-          align="end"
-          sideOffset={6}
-          trigger={(props) => (
-            <button
-              type="button"
-              {...props}
-              className="header-pins-current-btn"
-              title={TEXT.actions}
-              aria-label={TEXT.actions}
-            >
-              <Icon name="MoreHorizontal" className="size-4" />
-            </button>
-          )}
-        />
-      ) : null}
+      <ThreadActionsMenu
+        thread={target}
+        align="end"
+        sideOffset={6}
+        trigger={(props) => (
+          <button
+            type="button"
+            {...props}
+            className="header-pins-current-btn"
+            data-menu=""
+            data-mobile-only={showMenu ? undefined : ""}
+            title={TEXT.actions}
+            aria-label={TEXT.actions}
+          >
+            <Icon name="MoreHorizontal" className="size-4" />
+          </button>
+        )}
+      />
     </div>
   );
 }
