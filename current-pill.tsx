@@ -150,8 +150,10 @@ const PILL_CSS = `
   backdrop-filter: blur(16px) saturate(1.5);
   box-shadow: var(--shadow-md, 0 4px 14px rgba(0,0,0,0.08));
 }
-.header-pins-current-main { flex: 1; gap: 10px; padding: 0 16px 0 7px; cursor: default; }
-.header-pins-current-actions { flex: none; gap: 2px; padding: 0 5px; }
+/* Like a chat header in Telegram: the title capsule hugs its text, the
+   buttons sit at the right edge, and the gap between lets clicks through. */
+.header-pins-current-main { flex: 0 1 auto; gap: 10px; padding: 0 16px 0 7px; cursor: default; }
+.header-pins-current-actions { flex: none; gap: 2px; padding: 0 5px; margin-left: auto; }
 .header-pins-current-avatar {
   position: relative;
   flex: none;
@@ -223,6 +225,7 @@ const PILL_CSS = `
 .header-pins-current-actions[data-desktop-empty] { display: none; }
 /* On a phone the title capsule takes the width; the right one keeps only the menu. */
 @media (max-width: 640px) {
+  .header-pins-current-main { flex: 1 1 auto; }
   .header-pins-current-actions .header-pins-current-btn:not([data-menu]) { display: none; }
   .header-pins-current-btn[data-mobile-only] { display: inline-flex; }
   .header-pins-current-actions[data-desktop-empty] { display: flex; }
