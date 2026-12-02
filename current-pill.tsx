@@ -137,13 +137,36 @@ const PILL_CSS = `
   align-items: center;
   gap: 8px;
 }
+/* BB's floating context card is w-72 (18rem), inset 12px from the pane.
+   Keep the actions right-aligned, with a 12px gap before a visible card.
+   Scope this to the pane so split views and hidden cards stay independent. */
+[data-split-pane-id]:has([data-scroll-overlay] > [data-thread-context-card]:not([hidden])):has([data-scroll-overlay] > [data-thread-context-card] [data-thread-context-card-body] :not([data-bb-plugin-root][data-bb-plugin]))
+  > [data-thread-header-rows] .header-pins-current-bar {
+  right: calc(18rem + 24px);
+}
+/* Empty native context cards provide no action or context. Hide the card
+   and reserve space only once its body has content, using BB's own test. */
+[data-split-pane-id]:has(> [data-thread-header-rows] .header-pins-current)
+  [data-scroll-overlay] > [data-thread-context-card]:not(:has([data-thread-context-card-body] :not([data-bb-plugin-root][data-bb-plugin]))) {
+  display: none;
+}
 .header-pins-current-glass {
   pointer-events: auto;
   display: flex;
   align-items: center;
   min-width: 0;
   height: 44px;
-  border-radius: 999px;
+}
+/* Match the native context card to the capsules, including its top inset.
+   A 22px radius also keeps multi-row context cards comfortably rounded. */
+[data-split-pane-id]:has(> [data-thread-header-rows] .header-pins-current)
+  [data-scroll-overlay]:has(> [data-thread-context-card]) {
+  padding-top: 8px;
+}
+.header-pins-current-glass,
+[data-split-pane-id]:has(> [data-thread-header-rows] .header-pins-current)
+  [data-scroll-overlay] > [data-thread-context-card] {
+  border-radius: 22px;
   border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.3)) 80%, transparent);
   background: color-mix(in srgb, var(--background, #fff) 90%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(1.5);

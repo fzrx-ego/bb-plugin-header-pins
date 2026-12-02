@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.5 — 2026-12-02
+
+- Keep quick actions immediately left of BB’s visible context card, with a 12px gap. Reclaim the space when the card is hidden or the pane narrows.
+- Match the Changes card to the floating capsules: rounded corners, translucent background, shadow and top alignment.
+- Hide empty context cards and release their space until Changes or related-thread content is available.
+- Add a screenshot and listing metadata for BB Community.
+
 ## 1.2.4 — 2026-11-30
 
 - The title capsule hugs its text like Telegram's chat header; the buttons sit at the right edge, and the gap between lets clicks through. On a phone the title capsule still takes the width.
