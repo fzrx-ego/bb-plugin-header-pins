@@ -15,7 +15,7 @@ export interface CapsuleSettings {
   model: boolean;
   branch: boolean;
   status: boolean;
-  /** The ring around the provider icon: the thread's estimated share of its usage window. */
+  /** Thread estimate for Claude/Codex; selected account-family quota for Antigravity. */
   usage: boolean;
   /** Percent of the window from which the ring turns amber, and red. */
   usageWarn: number;
@@ -137,7 +137,7 @@ const TEXT = RU
       status: "Статус треда",
       reset: "Вернуть по умолчанию",
       usage: "Кольцо расхода",
-      usageHint: "Кольцо вокруг иконки провайдера: примерная доля этого треда в лимите: от пятичасового окна у Claude, от дневной нормы (седьмой части недели) у Codex. Токены взвешены по ценам API, чтение кэша почти не считается. Треды без данных о расходе, например Cursor, остаются без кольца.",
+      usageHint: "Кольцо вокруг иконки провайдера: примерная доля этого треда в лимите: от пятичасового окна у Claude, от дневной нормы (седьмой части недели) у Codex. Токены взвешены по ценам API, чтение кэша почти не считается. У Antigravity показана общая квота аккаунта для семейства текущей модели; доля треда неизвестна. Наведите на иконку для пояснения. Треды без данных о расходе, например Cursor, остаются без кольца.",
       usageOn: "Показывать кольцо",
       warn: "Жёлтое с, %",
       alert: "Красное с, %",
@@ -160,7 +160,7 @@ const TEXT = RU
       status: "Thread status",
       reset: "Restore defaults",
       usage: "Usage ring",
-      usageHint: "A ring around the provider icon: this thread's rough share of its limit: of the five-hour window for Claude, of a day's share (a seventh of the week) for Codex. Tokens are weighted by API prices, so cache reads barely count. Threads without usage data, such as Cursor, keep a plain ring.",
+      usageHint: "A ring around the provider icon: this thread's rough share of its limit: of the five-hour window for Claude, of a day's share (a seventh of the week) for Codex. Tokens are weighted by API prices, so cache reads barely count. Antigravity shows the shared account quota for the current model family; the thread's share is unknown. Hover over the icon for details. Threads without usage data, such as Cursor, keep a plain ring.",
       usageOn: "Show the ring",
       warn: "Amber from, %",
       alert: "Red from, %",

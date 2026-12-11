@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { useRpc, useSdk, type PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "./rpc";
+import { startAccountQuotaRefresh } from "./account-quota-refresh";
+import { createUsageWindowReader } from "./usage-window-cache";
+import { accountQuota, selectWindow, type AccountQuota, type WindowKind, type WindowReading } from "./usage-window";
 
 // An estimate of how much of the provider's usage window the open thread
 // took: its tokens, weighted roughly by API prices so cache reads count for
 // little, divided by the tokens one percent of the window holds. Reads only
 // the open thread: its provider's session logs through the server (Claude
 // Code with subagents, Codex), else bb's latest usage event, and the window.
+// Antigravity instead reports its selected model family's account quota.
 
-export type WindowKind = "session" | "week";
+export type { WindowKind } from "./usage-window";
 
 export interface ThreadUsage {
+  scope: "thread-estimate";
   /**
    * Estimated share of the scale, in percent; may pass 100. The scale is the
    * five-hour window, or a day's share (a seventh) of a weekly window, where a
@@ -62,47 +67,10 @@ function weigh(totals: Totals, providerId: string): number {
   return uncached + cacheRead * 0.1 + cacheWrite * 1.25 + totals.outputTokens * output;
 }
 
-// bb tags windows "five-hour" or "weekly"; older hosts only label them.
-function windowKind(kind: unknown, label: string): WindowKind | null {
-  if (kind === "five-hour") return "session";
-  if (kind === "weekly") return "week";
-  if (/week/iu.test(label)) return "week";
-  if (/session|5\s*h|hour/iu.test(label)) return "session";
-  return null;
-}
-
-interface WindowReading {
-  kind: WindowKind;
-  usedPercent: number;
-  resetsAt: string | null;
-}
-
 type Sdk = ReturnType<typeof useSdk>;
 
-// The shortest window the provider reports, cached for every capsule.
-const limits = new Map<string, { at: number; request: Promise<WindowReading | null> }>();
-
-function readWindow(sdk: Sdk, providerId: string): Promise<WindowReading | null> {
-  const cached = limits.get(providerId);
-  if (cached !== undefined && Date.now() - cached.at < LIMITS_TTL_MS) return cached.request;
-  const request = sdk.system
-    .usageLimits({ providerId })
-    .then((result) => {
-      const entry = result[providerId];
-      if (entry === undefined || entry.status !== "ok") return null;
-      const windows = entry.windows
-        .map((window) => ({
-          kind: windowKind((window as { kind?: unknown }).kind, window.label),
-          usedPercent: window.usedPercent,
-          resetsAt: window.resetsAt,
-        }))
-        .filter((window): window is WindowReading => window.kind !== null);
-      return windows.find((window) => window.kind === "session") ?? windows.find((window) => window.kind === "week") ?? null;
-    })
-    .catch(() => null);
-  limits.set(providerId, { at: Date.now(), request });
-  return request;
-}
+// Cache the raw windows, then select by the current model on every read.
+const readWindows = createUsageWindowReader(LIMITS_TTL_MS);
 
 // Calibration: while only the open thread of a provider works, the window's
 // growth belongs to it, so its weighted tokens over that growth give the size
@@ -231,16 +199,16 @@ async function readThreadTotals(
   return [...sessions.values()];
 }
 
-/** The open thread's estimated share of its provider's usage window, or null without data. */
+/** A supported thread estimate or Antigravity account quota; null without data. */
 export function useThreadUsage(
   thread: PluginSidebarThread | undefined,
   threads: readonly PluginSidebarThread[],
   enabled: boolean,
   manualPerPercent: Readonly<Record<string, number>>,
-): ThreadUsage | null {
+): ThreadUsage | AccountQuota | null {
   const sdk = useSdk();
   const rpc = useRpc<typeof rpcContract>();
-  const [usage, setUsage] = useState<ThreadUsage | null>(null);
+  const [usage, setUsage] = useState<ThreadUsage | AccountQuota | null>(null);
   const lastRun = useRef(0);
   const threadsRef = useRef(threads);
   threadsRef.current = threads;
@@ -249,7 +217,9 @@ export function useThreadUsage(
 
   const threadId = thread?.id;
   const providerId = thread?.providerId;
-  // The thread's row changes when it works or finishes: the only refresh signal.
+  const hostId = thread?.host?.id;
+  const hostName = thread?.host?.name;
+  // Token estimates follow thread events; account quotas also refresh on a timer.
   const updatedAt = thread?.updatedAt;
   const status = thread?.status;
   const manual = providerId === undefined ? undefined : manualPerPercent[providerId];
@@ -257,9 +227,25 @@ export function useThreadUsage(
   useEffect(() => {
     setUsage(null);
     lastRun.current = 0;
-  }, [threadId]);
+  }, [threadId, providerId, hostId]);
 
   useEffect(() => {
+    if (providerId !== "antigravity-plus") return;
+    setUsage(null);
+    if (!enabled || threadId === undefined || hostId === undefined || hostName === undefined) return;
+    // The shared raw-window request stays cached by provider+host. Cancelling
+    // this consumer aborts its options request and prevents stale publication.
+    return startAccountQuotaRefresh(async (signal) => {
+      const [options, windows] = await Promise.all([
+        sdk.threads.defaultExecutionOptions({ threadId, signal }),
+        readWindows(sdk, providerId, hostId),
+      ]);
+      return options === null || windows === null ? null : accountQuota(windows, options.model, hostName);
+    }, setUsage, LIMITS_TTL_MS);
+  }, [sdk, enabled, threadId, providerId, hostId, hostName, status]);
+
+  useEffect(() => {
+    if (providerId === "antigravity-plus") return;
     if (!enabled || threadId === undefined || providerId === undefined) {
       setUsage(null);
       return;
@@ -270,7 +256,7 @@ export function useThreadUsage(
       try {
         const [totals, reading] = await Promise.all([
           readThreadTotals(sdk, rpc, threadId, providerId, controller.signal),
-          readWindow(sdk, providerId),
+          readWindows(sdk, providerId).then((windows) => windows === null ? null : selectWindow(windows, providerId)),
         ]);
         if (controller.signal.aborted) return;
         const current = threadRef.current;
@@ -296,7 +282,7 @@ export function useThreadUsage(
           return;
         }
         const share = weighted / perPercent;
-        setUsage({ percent: reading.kind === "week" ? share * DAYS_PER_WEEK : share, kind: reading.kind, rawTokens, weightedTokens: weighted, perPercent, calibrated });
+        setUsage({ scope: "thread-estimate", percent: reading.kind === "week" ? share * DAYS_PER_WEEK : share, kind: reading.kind, rawTokens, weightedTokens: weighted, perPercent, calibrated });
       } catch {
         // Keeps the last reading; the next change tries again.
       }
@@ -307,7 +293,7 @@ export function useThreadUsage(
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [sdk, rpc, enabled, threadId, providerId, updatedAt, status, manual]);
+  }, [sdk, rpc, enabled, threadId, providerId, hostId, hostName, updatedAt, status, manual]);
 
   return usage;
 }

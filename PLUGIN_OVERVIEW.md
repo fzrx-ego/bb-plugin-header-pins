@@ -6,7 +6,7 @@ Keep the threads you return to in header tabs, with the current thread and its a
 - The title capsule shows the open thread, provider, project, model, branch and live status. Choose the details and quick actions in settings. Right-click the capsule for the thread menu.
 - Quick actions sit at the right of the conversation. When BB shows its Changes context card, the actions stay immediately to its left with a 12px gap. Both capsules share rounded corners, glass styling and top alignment. Hiding the card releases the space. Empty cards stay hidden until there is content.
 - Narrow panes keep the controls available; phones show the title and thread menu.
-- An optional ring estimates Claude Code or Codex thread usage from local session logs.
+- An optional ring estimates Claude Code or Codex thread usage from local session logs. Antigravity shows the shared account quota for the selected model family on the thread host, with its scope and reset time in the tooltip. It refreshes every minute while the page is visible.
 
 ## Works with your sidebar
 

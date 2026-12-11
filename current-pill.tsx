@@ -17,7 +17,8 @@ import { toast } from "sonner";
 import { MENU_KEY, PIN_KEY, useCapsuleSettings } from "./capsule-settings";
 import { useThreadModel } from "./thread-model";
 import { useThreadUsage } from "./thread-usage";
-import { LANE_COLORS, PROVIDER_COLORS, RU, laneOf, treeLanes, useStripeColors, type Lane } from "./shared";
+import { quotaTooltip } from "./usage-window";
+import { LANE_COLORS, RU, laneOf, providerColor, treeLanes, useStripeColors, type Lane } from "./shared";
 
 const TEXT = RU
   ? {
@@ -349,7 +350,7 @@ export function CurrentThreadPill({ threadId }: ExperimentalThreadHeaderRowProps
 
   const project = projects.find((candidate) => candidate.id === thread.projectId);
   const provider = providers.find((candidate) => candidate.id === thread.providerId) ?? { id: thread.providerId };
-  const color = (chatSidebar ? colors[thread.id] : PROVIDER_COLORS[thread.providerId]) ?? "var(--muted-foreground, #888)";
+  const color = (chatSidebar ? colors[thread.id] : providerColor(provider)) ?? "var(--muted-foreground, #888)";
   const status = statusLine(thread, tree, now);
   const dot = tree ?? status.lane;
   const branch = thread.environment?.branchName ?? null;
@@ -363,7 +364,12 @@ export function CurrentThreadPill({ threadId }: ExperimentalThreadHeaderRowProps
         : usage.percent >= settings.usageWarn
           ? "#d97706"
           : color;
-  const filled = usage === null ? 0 : Math.min(100, Math.max(usage.percent, 4));
+  const filled = usage === null ? 0 : Math.min(100, Math.max(usage.percent, usage.scope === "account" ? 0 : 4));
+  const usageTitle = usage === null ? undefined : usage.scope === "account"
+    ? quotaTooltip(usage, "displayName" in provider ? provider.displayName : provider.id, RU)
+    : RU
+      ? `Оценка расхода этого треда: ${Math.round(usage.percent)}% ${usage.kind === "week" ? "дневной доли недельной квоты" : "квоты за 5 часов"}.`
+      : `Estimated thread usage: ${Math.round(usage.percent)}% of ${usage.kind === "week" ? "a day's share of the weekly quota" : "the five-hour quota"}.`;
   const subtitle: { key: string; node: ReactNode }[] = [];
   if (settings.project && project !== undefined) subtitle.push({ key: "project", node: <span>{project.name}</span> });
   if (settings.model && model !== null) subtitle.push({ key: "model", node: <span>{model}</span> });
@@ -397,6 +403,8 @@ export function CurrentThreadPill({ threadId }: ExperimentalThreadHeaderRowProps
           <div className="header-pins-current-glass header-pins-current-main" title={thread.displayTitle}>
             <span
               className="header-pins-current-avatar"
+              title={usageTitle}
+              aria-label={usageTitle}
               style={{
                 background: `color-mix(in srgb, ${color} 22%, var(--background, #fff))`,
                 boxShadow: arc === null ? `inset 0 0 0 1.5px color-mix(in srgb, ${color} 55%, transparent)` : undefined,

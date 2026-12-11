@@ -4,6 +4,7 @@ import { useWindowHeaderPins } from "./window-header";
 import {
   definePluginApp,
   experimental_useSidebarThreads,
+  experimental_useProviders,
   useBbNavigate,
   useSdk,
   experimental_Icon as Icon,
@@ -15,7 +16,7 @@ import { CapsuleSettingsSection } from "./capsule-settings";
 import { CurrentThreadPill } from "./current-pill";
 import {
   LANE_COLORS,
-  PROVIDER_COLORS,
+  providerColor,
   RU,
   SIDEBAR_ROW,
   treeLanes,
@@ -134,6 +135,7 @@ export function HeaderPins({ threadId }: ExperimentalThreadHeaderTitleProps) {
   const anchor = useRef<HTMLSpanElement>(null);
   const windowHeader = useWindowHeaderPins(anchor);
   const { threads, projects } = experimental_useSidebarThreads();
+  const { providers } = experimental_useProviders();
   const navigate = useBbNavigate();
   const sdk = useSdk();
   const unpin = (id: string) => {
@@ -247,7 +249,7 @@ export function HeaderPins({ threadId }: ExperimentalThreadHeaderTitleProps) {
                   }}
                 >
                   <Stripe
-                    color={chatSidebar ? colors[thread.id] : PROVIDER_COLORS[thread.providerId]}
+                    color={chatSidebar ? colors[thread.id] : providerColor(providers.find((provider) => provider.id === thread.providerId) ?? { id: thread.providerId })}
                     lane={lane}
                   />
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>

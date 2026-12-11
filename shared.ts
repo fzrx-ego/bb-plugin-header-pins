@@ -131,6 +131,7 @@ const LIST_MODE_KEY = "header-pins:chat-sidebar";
 
 // Without Chat Sidebar the stripe shows who runs the thread.
 export const PROVIDER_COLORS: Readonly<Record<string, string>> = {
+  "antigravity-plus": "#4285f4",
   "claude-code": "#d97757",
   codex: "#8e8ea0",
   "acp-cursor": "var(--foreground, #111)",
@@ -140,6 +141,14 @@ export const PROVIDER_COLORS: Readonly<Record<string, string>> = {
   "acp-grok": "#c026d3",
   "acp-hermes-agent": "#a16207",
 };
+
+export function providerColor(provider: {
+  id: string;
+  strings?: { iconTint?: { light: string; dark: string } };
+}): string | undefined {
+  const tint = provider.strings?.iconTint;
+  return tint === undefined ? PROVIDER_COLORS[provider.id] : `light-dark(${tint.light}, ${tint.dark})`;
+}
 
 function readListMode(): boolean {
   try {
