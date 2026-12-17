@@ -33,7 +33,8 @@ function transition(next: HTMLElement, pill: Pill, done: () => void) {
   mask.setAttribute("aria-hidden", "true");
   Object.assign(mask.style, {
     position: "absolute", inset: "0", zIndex: "2", borderRadius: "inherit",
-    background: "var(--background, #fff)", pointerEvents: "none",
+    background: "color-mix(in srgb, var(--header-pins-surface) 90%, var(--background, #fff))",
+    pointerEvents: "none",
   });
   const overflow = next.style.overflow;
   next.style.overflow = "hidden";

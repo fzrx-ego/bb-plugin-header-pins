@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 — 2026-12-17
+
+- Give the floating capsules and Changes card a blue tint in dark mode. Increase text and status contrast and keep the tint steady when switching threads.
+
 ## 1.3.1 — 2026-12-17
 
 - Fade the title and resize its capsule when changing threads. Keep action buttons visible and the top edge of the timeline shaded throughout the switch.

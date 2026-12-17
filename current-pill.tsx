@@ -181,9 +181,16 @@ const PILL_CSS = `
 .header-pins-current-glass,
 [data-split-pane-id]:has(> [data-thread-header-rows] .header-pins-current)
   [data-scroll-overlay] > [data-thread-context-card] {
+  --header-pins-surface: light-dark(
+    var(--background, #fff),
+    color-mix(in srgb, var(--background) 79%, var(--color-blue-300, var(--foreground)))
+  );
   border-radius: 22px;
-  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.3)) 80%, transparent);
-  background: color-mix(in srgb, var(--background, #fff) 90%, transparent);
+  border: 1px solid light-dark(
+    color-mix(in srgb, var(--border, rgba(128,128,128,0.3)) 80%, transparent),
+    color-mix(in srgb, var(--foreground) 18%, transparent)
+  );
+  background: color-mix(in srgb, var(--header-pins-surface) 90%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(1.5);
   backdrop-filter: blur(16px) saturate(1.5);
   box-shadow: var(--shadow-md, 0 4px 14px rgba(0,0,0,0.08));
@@ -218,10 +225,11 @@ const PILL_CSS = `
   width: 10px;
   height: 10px;
   border-radius: 999px;
-  box-shadow: 0 0 0 2px var(--background, #fff);
+  box-shadow: 0 0 0 2px var(--header-pins-surface);
 }
 .header-pins-current-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .header-pins-current-title {
+  color: light-dark(currentColor, color-mix(in srgb, var(--foreground) 25%, white));
   overflow: hidden;
   font-size: 13px;
   font-weight: 600;
@@ -236,7 +244,7 @@ const PILL_CSS = `
   overflow: hidden;
   font-size: 11.5px;
   white-space: nowrap;
-  color: var(--muted-foreground, currentColor);
+  color: light-dark(var(--muted-foreground, currentColor), color-mix(in srgb, var(--muted-foreground) 75%, white));
 }
 .header-pins-current-sub > span { overflow: hidden; text-overflow: ellipsis; }
 .header-pins-current-sub > span:last-child { flex: none; }
@@ -403,7 +411,10 @@ export function CurrentThreadPill({ threadId }: ExperimentalThreadHeaderRowProps
     subtitle.push({
       key: "status",
       node: (
-        <span style={status.lane === null ? undefined : { color: LANE_COLORS[status.lane], fontWeight: 500 }}>
+        <span style={status.lane === null ? undefined : {
+          color: `light-dark(${LANE_COLORS[status.lane]}, color-mix(in srgb, ${LANE_COLORS[status.lane]} 58%, white))`,
+          fontWeight: 500,
+        }}>
           {status.text}
         </span>
       ),
