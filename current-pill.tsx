@@ -15,6 +15,7 @@ import {
 } from "@get-bb/plugin-sdk/app";
 import { toast } from "sonner";
 import { MENU_KEY, PIN_KEY, useCapsuleSettings } from "./capsule-settings";
+import { useTitleMotion } from "./title-motion";
 import { useThreadModel } from "./thread-model";
 import { useThreadUsage } from "./thread-usage";
 import { quotaTooltip } from "./usage-window";
@@ -119,6 +120,13 @@ const PILL_CSS = `
   position: relative;
   z-index: 30;
 }
+/* The desktop scroll fade normally appears after the first scroll event.
+   Keep it in place from the first frame when a floating title is present. */
+[data-split-pane-id]:has(> [data-thread-header-rows] .header-pins-current)
+  [data-thread-window] [data-testid="title-bar-scroll-fade"] {
+  opacity: 1;
+  transition: none;
+}
 /* The capsule covers the top 52px of the timeline. The start of the history
    gets room for it, and anything scrolled into view stops below it. */
 [data-page-scroll-viewport]:has([data-timeline-row-list]) { scroll-padding-top: 60px; }
@@ -137,6 +145,12 @@ const PILL_CSS = `
   display: flex;
   align-items: center;
   gap: 8px;
+}
+/* A context card can take a slot beside Header Pins as the pane widens. */
+@media (prefers-reduced-motion: no-preference) {
+  .header-pins-current-bar {
+    transition: right 220ms cubic-bezier(.32, .72, 0, 1);
+  }
 }
 /* BB's floating context card is w-72 (18rem), inset 12px from the pane.
    Keep the actions right-aligned, with a 12px gap before a visible card.
@@ -333,6 +347,7 @@ function ActionsCapsule({ thread, target }: { thread: PluginSidebarThread; targe
 }
 
 export function CurrentThreadPill({ threadId }: ExperimentalThreadHeaderRowProps) {
+  const titleMotion = useTitleMotion(threadId);
   const settings = useCapsuleSettings();
   const { threads, projects } = experimental_useSidebarThreads();
   const { providers } = experimental_useProviders();
@@ -398,7 +413,7 @@ export function CurrentThreadPill({ threadId }: ExperimentalThreadHeaderRowProps
   return (
     <div className="header-pins-current" role="region" aria-label={TEXT.label}>
       <style>{PILL_CSS}</style>
-      <div className="header-pins-current-bar">
+      <div key={threadId} ref={titleMotion} className="header-pins-current-bar">
         <ThreadActionsContextMenu thread={target}>
           <div className="header-pins-current-glass header-pins-current-main" title={thread.displayTitle}>
             <span

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 — 2026-12-17
+
+- Fade the title and resize its capsule when changing threads. Keep action buttons visible and the top edge of the timeline shaded throughout the switch.
+- Follow the context card as the pane changes width and respect reduced motion.
+
 ## 1.2.5 — 2026-12-02
 
 - Keep quick actions immediately left of BB’s visible context card, with a 12px gap. Reclaim the space when the card is hidden or the pane narrows.
