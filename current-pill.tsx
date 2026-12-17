@@ -181,19 +181,24 @@ const PILL_CSS = `
 .header-pins-current-glass,
 [data-split-pane-id]:has(> [data-thread-header-rows] .header-pins-current)
   [data-scroll-overlay] > [data-thread-context-card] {
-  --header-pins-surface: light-dark(
-    var(--background, #fff),
-    color-mix(in srgb, var(--background) 79%, var(--color-blue-300, var(--foreground)))
-  );
+  --header-pins-surface: color-mix(in srgb, var(--background) 79%, var(--color-blue-300, var(--foreground)));
+  --header-pins-opacity: 90%;
   border-radius: 22px;
-  border: 1px solid light-dark(
-    color-mix(in srgb, var(--border, rgba(128,128,128,0.3)) 80%, transparent),
-    color-mix(in srgb, var(--foreground) 18%, transparent)
-  );
-  background: color-mix(in srgb, var(--header-pins-surface) 90%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent);
+  background: color-mix(in srgb, var(--header-pins-surface) var(--header-pins-opacity), transparent);
+  -webkit-backdrop-filter: blur(var(--header-pins-blur, 16px)) saturate(1.5);
+  backdrop-filter: blur(var(--header-pins-blur, 16px)) saturate(1.5);
   box-shadow: var(--shadow-md, 0 4px 14px rgba(0,0,0,0.08));
+
+  :root:not(.dark) & {
+    --header-pins-surface: #e7e7e7;
+    border-color: transparent;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 7%), 0 4px 12px rgb(0 0 0 / 10%);
+
+    /* Keep the stronger blur confined to the two small capsules. */
+    &.header-pins-current-glass { --header-pins-blur: 26px; }
+    &[data-thread-context-card] { --header-pins-opacity: 78%; }
+  }
 }
 /* Like a chat header in Telegram: the title capsule hugs its text, the
    buttons sit at the right edge, and the gap between lets clicks through. */
@@ -229,7 +234,7 @@ const PILL_CSS = `
 }
 .header-pins-current-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .header-pins-current-title {
-  color: light-dark(currentColor, color-mix(in srgb, var(--foreground) 25%, white));
+  color: light-dark(#111, color-mix(in srgb, var(--foreground) 25%, white));
   overflow: hidden;
   font-size: 13px;
   font-weight: 600;
@@ -244,7 +249,7 @@ const PILL_CSS = `
   overflow: hidden;
   font-size: 11.5px;
   white-space: nowrap;
-  color: light-dark(var(--muted-foreground, currentColor), color-mix(in srgb, var(--muted-foreground) 75%, white));
+  color: light-dark(#606060, color-mix(in srgb, var(--muted-foreground) 75%, white));
 }
 .header-pins-current-sub > span { overflow: hidden; text-overflow: ellipsis; }
 .header-pins-current-sub > span:last-child { flex: none; }
@@ -258,7 +263,7 @@ const PILL_CSS = `
   border-radius: 999px;
   padding: 0;
   background: transparent;
-  color: var(--muted-foreground, currentColor);
+  color: light-dark(#111, var(--muted-foreground, currentColor));
   cursor: pointer;
 }
 .header-pins-current-btn:hover,
@@ -412,7 +417,7 @@ export function CurrentThreadPill({ threadId }: ExperimentalThreadHeaderRowProps
       key: "status",
       node: (
         <span style={status.lane === null ? undefined : {
-          color: `light-dark(${LANE_COLORS[status.lane]}, color-mix(in srgb, ${LANE_COLORS[status.lane]} 58%, white))`,
+          color: `light-dark(color-mix(in srgb, ${LANE_COLORS[status.lane]} 67%, black), color-mix(in srgb, ${LANE_COLORS[status.lane]} 58%, white))`,
           fontWeight: 500,
         }}>
           {status.text}
