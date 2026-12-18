@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 — 2026-12-18
+
+- Give light-mode capsules a neutral background, stronger blur and darker text. Match the title transition to the capsule opacity.
+
 ## 1.3.2 — 2026-12-17
 
 - Give the floating capsules and Changes card a blue tint in dark mode. Increase text and status contrast and keep the tint steady when switching threads.
