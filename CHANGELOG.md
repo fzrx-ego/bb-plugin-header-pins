@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.4 — 2026-12-18
+
+- Make the capsules visibly glass: lighter background and a softer blur in both themes.
+- Hide the white scroll fade under the title bar while the floating capsules are shown.
+
 ## 1.3.3 — 2026-12-18
 
 - Give light-mode capsules a neutral background, stronger blur and darker text. Match the title transition to the capsule opacity.

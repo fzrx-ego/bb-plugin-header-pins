@@ -120,12 +120,11 @@ const PILL_CSS = `
   position: relative;
   z-index: 30;
 }
-/* The desktop scroll fade normally appears after the first scroll event.
-   Keep it in place from the first frame when a floating title is present. */
+/* The floating capsules replace the desktop scroll fade under the title bar:
+   its white band covered the first line of the timeline. */
 [data-split-pane-id]:has(> [data-thread-header-rows] .header-pins-current)
   [data-thread-window] [data-testid="title-bar-scroll-fade"] {
-  opacity: 1;
-  transition: none;
+  display: none;
 }
 /* The capsule covers the top 52px of the timeline. The start of the history
    gets room for it, and anything scrolled into view stops below it. */
@@ -182,7 +181,7 @@ const PILL_CSS = `
 [data-split-pane-id]:has(> [data-thread-header-rows] .header-pins-current)
   [data-scroll-overlay] > [data-thread-context-card] {
   --header-pins-surface: color-mix(in srgb, var(--background) 79%, var(--color-blue-300, var(--foreground)));
-  --header-pins-opacity: 90%;
+  --header-pins-opacity: 72%;
   border-radius: 22px;
   border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent);
   background: color-mix(in srgb, var(--header-pins-surface) var(--header-pins-opacity), transparent);
@@ -192,11 +191,12 @@ const PILL_CSS = `
 
   :root:not(.dark) & {
     --header-pins-surface: #e7e7e7;
+    --header-pins-opacity: 50%;
     border-color: transparent;
     box-shadow: 0 1px 3px rgb(0 0 0 / 7%), 0 4px 12px rgb(0 0 0 / 10%);
 
     /* Keep the stronger blur confined to the two small capsules. */
-    &.header-pins-current-glass { --header-pins-blur: 26px; }
+    &.header-pins-current-glass { --header-pins-blur: 8px; }
     &[data-thread-context-card] { --header-pins-opacity: 78%; }
   }
 }
