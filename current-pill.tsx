@@ -192,12 +192,9 @@ const PILL_CSS = `
   :root:not(.dark) & {
     --header-pins-surface: #e7e7e7;
     --header-pins-opacity: 50%;
+    --header-pins-blur: 8px;
     border-color: transparent;
     box-shadow: 0 1px 3px rgb(0 0 0 / 7%), 0 4px 12px rgb(0 0 0 / 10%);
-
-    /* Keep the stronger blur confined to the two small capsules. */
-    &.header-pins-current-glass { --header-pins-blur: 8px; }
-    &[data-thread-context-card] { --header-pins-opacity: 78%; }
   }
 }
 /* Like a chat header in Telegram: the title capsule hugs its text, the

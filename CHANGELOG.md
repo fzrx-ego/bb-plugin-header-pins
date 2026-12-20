@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.5 — 2026-12-20
+
+- Match the light-mode background opacity and blur of the PR and Changes card to the title and action capsules.
+
 ## 1.3.4 — 2026-12-18
 
 - Make the capsules visibly glass: lighter background and a softer blur in both themes.
